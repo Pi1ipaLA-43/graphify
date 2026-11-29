@@ -1,0 +1,21 @@
+name: Build Offline Wheelhouse
+on: workflow_dispatch # 允许手动触发
+
+jobs:
+  build:
+    runs-on: windows-latest # 必须与内网目标系统一致
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12' # 指定内网将要使用的Python版本
+      - name: Download wheels
+        run: |
+          mkdir wheelhouse
+          pip download graphifyy -d wheelhouse --only-binary=:all:
+          pip download graphifyy[pdf] -d wheelhouse --only-binary=:all: # 可选：添加额外功能
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphifyy-offline-wheelhouse
+          path: wheelhouse/
